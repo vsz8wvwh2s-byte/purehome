@@ -7,3 +7,9 @@ Before connecting it to the server, provide an isolated Stripe sandbox client us
 A quote that would produce a stage below $1 is rejected by this staging helper, matching the existing webhook parser's minimum. The customer returns to a pending status page, not a paid receipt. A signed webhook must verify and atomically persist the exact session ID, amount and currency before advancing payment state. Handle asynchronous success/failure, expired sessions, refunds and disputes before enabling checkout. Never automatically charge the remaining balance.
 
 Remaining work: real sandbox credentials, persisted checkout reservation and acceptance adapter, webhook fulfillment and end-to-end verification. Keep the live application unchanged.
+
+## Local integration verification
+
+Run `node --test tests/staged-payment-integration.test.mjs` to exercise the full accepted-quote → deposit checkout → signed payment notification → owner completion → balance request → final checkout → paid-in-full flow. The fixture uses generated guest tokens, signed synthetic event bodies, fake Stripe sessions and an in-memory atomic adapter. It checks exact replay, premature balance attempts, wrong amounts, forged signatures, live events, unknown sessions, and persistence failure.
+
+The unwired `_shared/staged-payment-webhook.js` handler rejects unsigned/oversized and live-mode events, forwards only validated session information to the atomic adapter, and returns success only after that adapter confirms a committed event or an exact replay. It is not installed in the preflight endpoint, which remains read-only and disabled. The actual database adapter must implement the proposed transactional SQL contract, with an explicit mapping from a committed RPC response to `{applied:true}`. The test fixture does not prove PostgreSQL transaction isolation, sandbox Stripe connectivity, real webhook delivery, or secure guest checkout authorization. These remain staging gates.
