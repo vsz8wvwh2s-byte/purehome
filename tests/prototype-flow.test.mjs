@@ -18,3 +18,25 @@ test('request rejects missing consent and invalid service',()=>{
  assert.throws(()=>requestQuote({...form,consent:false},[],'2030-01-01'));
  assert.throws(()=>requestQuote({...form,service:'Commercial'},[],'2030-01-01'));
 });
+
+test('demo ledger exposes only the correct amount due at every stage',async()=>{
+ const {paymentSummary}=await import('../prototype/flow.js');
+ let j=requestQuote(form,[],'2030-01-01');
+ assert.equal(paymentSummary(j),null);
+ j=advance(j,'quote',{amount:199.99});
+ assert.equal(paymentSummary(j).dueNowCents,0);
+ j=advance(j,'accept');
+ assert.equal(paymentSummary(j).dueNowCents,6000);
+ j=advance(j,'deposit');
+ assert.equal(paymentSummary(j).paidCents,6000);
+ assert.equal(paymentSummary(j).dueNowCents,0);
+ j=advance(j,'confirm',{date:'2030-01-02',today:'2030-01-01'});
+ j=advance(j,'complete');
+ assert.equal(paymentSummary(j).dueNowCents,0);
+ j=advance(j,'requestBalance');
+ assert.equal(paymentSummary(j).dueNowCents,13999);
+ j=advance(j,'balance');
+ assert.equal(paymentSummary(j).paidCents,19999);
+ assert.equal(paymentSummary(j).remainingCents,0);
+ assert.equal(paymentSummary(j).dueNowCents,0);
+});

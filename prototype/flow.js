@@ -26,3 +26,15 @@ export function advance(job, action, details={}) {
   if(action==='balance' && state==='awaiting_balance') return {...job,state:'paid_in_full'};
   throw new Error('This action is not available at the current stage.');
 }
+
+// Demo ledger: amounts are derived from the immutable quote and workflow stage.
+export function paymentSummary(job) {
+  if (!job?.payment) return null;
+  const { totalCents, depositCents, balanceCents } = job.payment;
+  const depositPaid = ['deposit_paid','confirmed','completed','awaiting_balance','paid_in_full'].includes(job.state);
+  const balancePaid = job.state === 'paid_in_full';
+  const paidCents = (depositPaid ? depositCents : 0) + (balancePaid ? balanceCents : 0);
+  return { totalCents, depositCents, balanceCents, depositPaid, balancePaid,
+    paidCents, remainingCents: totalCents - paidCents,
+    dueNowCents: job.state === 'awaiting_deposit' ? depositCents : job.state === 'awaiting_balance' ? balanceCents : 0 };
+}
