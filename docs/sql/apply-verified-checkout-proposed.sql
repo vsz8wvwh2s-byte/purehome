@@ -48,8 +48,9 @@ begin
     where q.deposit_checkout_session_id=p_session_id or q.balance_checkout_session_id=p_session_id;
     if not found then raise exception 'Previously processed event has no matching payment plan'; end if;
     -- Never accept an event ID replayed against another checkout or amount.
-    if p_amount_cents <> case when v_plan.deposit_checkout_session_id=p_session_id
-      then v_plan.deposit_cents else v_plan.balance_cents end or v_plan.currency is distinct from p_currency then
+    v_expected := case when v_plan.deposit_checkout_session_id=p_session_id
+      then v_plan.deposit_cents else v_plan.balance_cents end;
+    if p_amount_cents <> v_expected or v_plan.currency is distinct from p_currency then
       raise exception 'Duplicate event payload does not match payment plan';
     end if;
     return query select v_plan.id,v_plan.state,true;
