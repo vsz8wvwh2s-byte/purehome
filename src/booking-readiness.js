@@ -6,10 +6,10 @@ export function validPreferredDate(value, today=new Date().toISOString().slice(0
  const date=new Date(Date.UTC(year,month-1,day));
  return date.getUTCFullYear()===year&&date.getUTCMonth()+1===month&&date.getUTCDate()===day;
 }
-export function bookingReadiness({status,quotedAmount,preferredDate,depositVerified=false,availabilityConfirmed=false}) {
+export function bookingReadiness({status,quotedAmount,preferredDate,depositVerified=false,availabilityConfirmed=false,today}) {
  const quoteAccepted=status==='accepted';
  const validPrice=typeof quotedAmount==='number'&&Number.isFinite(quotedAmount)&&quotedAmount>=1&&quotedAmount<=100000&&Math.abs(Math.round(quotedAmount*100)-quotedAmount*100)<0.000001;
- const hasPreferredDate=validPreferredDate(preferredDate);
+ const hasPreferredDate=validPreferredDate(preferredDate,today);
  const steps=[
   {key:'quote',label:'Customer accepted the saved quote',done:quoteAccepted},
   {key:'price',label:'Valid personalized quote price',done:validPrice},
