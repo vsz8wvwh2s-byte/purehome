@@ -16,10 +16,24 @@ begin
  values(v_id,gen_random_uuid(),20001,'cs_test_purehomeDepositFixture');
  select deposit_cents,balance_cents into v_deposit,v_balance
  from purehome_private.quote_payment_plans where id=v_id;
+ -- New plans must be valid with both checkout IDs initially NULL.
  -- A second, unpaid plan must never be marked complete.
  insert into purehome_private.quote_payment_plans
    (id,quote_request_id,quote_total_cents)
  values(v_unpaid_id,gen_random_uuid(),10000);
+ begin
+  perform * from purehome_private.apply_verified_checkout_event(
+   null,'checkout.session.completed','cs_test_purehomeDepositFixture',6000,'usd');
+  raise exception 'Null payment event ID was accepted';
+ exception when others then
+  if sqlstate <> 'P0001' or sqlerrm <> 'Invalid verified Stripe event input' then raise; end if;
+ end;
+ begin
+  perform * from purehome_private.mark_balance_requested(v_unpaid_id,null);
+  raise exception 'Null balance checkout was accepted';
+ exception when others then
+  if sqlstate <> 'P0001' or sqlerrm <> 'Invalid balance request' then raise; end if;
+ end;
  begin
   perform * from purehome_private.mark_cleaning_completed(v_unpaid_id);
   raise exception 'Unpaid cleaning completion was accepted';

@@ -20,7 +20,8 @@ create table if not exists purehome_private.quote_payment_plans (
   cleaning_completed_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  check (deposit_checkout_session_id is distinct from balance_checkout_session_id)
+  check (deposit_checkout_session_id is null or balance_checkout_session_id is null
+    or deposit_checkout_session_id <> balance_checkout_session_id)
 );
 
 create table if not exists purehome_private.stripe_webhook_events (
@@ -39,6 +40,7 @@ alter table purehome_private.quote_payment_plans enable row level security;
 alter table purehome_private.stripe_webhook_events enable row level security;
 revoke all on schema purehome_private from public, anon, authenticated;
 revoke all on all tables in schema purehome_private from public, anon, authenticated;
+grant usage on schema purehome_private to service_role;
 -- No anon/authenticated policies. Access should be through a trusted server-side
 -- webhook/owner function after authorization and Stripe signature verification.
 -- Stripe events must be deduplicated in the same database transaction as the

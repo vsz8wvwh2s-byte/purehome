@@ -14,7 +14,7 @@ as $$
 declare
  v_plan purehome_private.quote_payment_plans%rowtype;
 begin
- if p_payment_plan_id is null or p_checkout_session_id !~ '^cs_test_[A-Za-z0-9]+$' then
+ if p_payment_plan_id is null or p_checkout_session_id is null or p_checkout_session_id !~ '^cs_test_[A-Za-z0-9]+$' then
    raise exception 'Invalid balance request';
  end if;
  select * into v_plan from purehome_private.quote_payment_plans q

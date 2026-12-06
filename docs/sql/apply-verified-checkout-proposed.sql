@@ -23,11 +23,12 @@ declare
   v_next text;
   v_existing purehome_private.stripe_webhook_events%rowtype;
 begin
-  if p_event_id !~ '^evt_[A-Za-z0-9]+$'
+  if p_event_id is null or p_event_type is null or p_session_id is null
+    or p_event_id !~ '^evt_[A-Za-z0-9]+$'
     or p_event_type not in ('checkout.session.completed','checkout.session.async_payment_succeeded')
     or p_session_id !~ '^cs_test_[A-Za-z0-9]+$'
     or p_currency is distinct from 'usd'
-    or p_amount_cents is null then
+    or p_amount_cents is null or p_amount_cents not between 100 and 10000000 then
     raise exception 'Invalid verified Stripe event input';
   end if;
 
