@@ -13,6 +13,7 @@ async function test(){
  const click=async id=>{await waitFor(()=>visible(id),id+' unavailable');byId(id).click()};
  const heading=async text=>waitFor(()=>byId('state')?.textContent===text,text+' missing');
  await heading('Review your quote');
+ await waitFor(()=>visible('accept'),'Quote preview not ready');
  if(byId('total').textContent!=='$220.00'||byId('deposit').textContent!=='$66.00'||byId('balance').textContent!=='$154.00')throw Error('Wrong totals');
  await click('accept');await heading('Deposit due');
  await click('checkout');await click('simulate');await heading('Deposit paid');
