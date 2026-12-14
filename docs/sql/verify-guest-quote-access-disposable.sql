@@ -10,10 +10,13 @@ begin
  if not purehome_private.issue_guest_offer(q1,1,20000,old_hash) then raise exception 'Issue failed'; end if;
  if not purehome_private.issue_guest_offer(q1,2,22000,new_hash) then raise exception 'Revision failed'; end if;
  if purehome_private.issue_guest_offer(q1,1,20000,old_hash) then raise exception 'Stale revision accepted'; end if;
+ if exists(select 1 from purehome_private.preview_guest_offer(old_hash)) then raise exception 'Stale preview accepted'; end if;
+ if not exists(select 1 from purehome_private.preview_guest_offer(new_hash) where revision=2 and total_cents=22000) then raise exception 'Valid preview missing'; end if;
  if purehome_private.accept_guest_offer(old_hash,1,20000,grant_hash) then raise exception 'Old link accepted'; end if;
  if purehome_private.accept_guest_offer(new_hash,2,22001,grant_hash) then raise exception 'Tampered amount accepted'; end if;
  if purehome_private.accept_guest_offer(new_hash,1,22000,grant_hash) then raise exception 'Wrong revision accepted'; end if;
  if not purehome_private.accept_guest_offer(new_hash,2,22000,grant_hash) then raise exception 'Valid acceptance failed'; end if;
+ if exists(select 1 from purehome_private.preview_guest_offer(new_hash)) then raise exception 'Consumed preview accepted'; end if;
  if purehome_private.accept_guest_offer(new_hash,2,22000,other_grant) then raise exception 'Duplicate acceptance succeeded'; end if;
  if purehome_private.issue_guest_offer(q1,3,23000,old_hash) then raise exception 'Accepted quote modified'; end if;
  select * into v_plan from purehome_private.guest_payment_plan(grant_hash);
@@ -21,6 +24,7 @@ begin
  if exists(select 1 from purehome_private.guest_payment_plan(new_hash)) then raise exception 'Acceptance token granted payment access'; end if;
  if not purehome_private.issue_guest_offer(q2,1,20000,second_hash) then raise exception 'Second issue failed'; end if;
  update purehome_private.guest_quote_offers set expires_at=now()-interval '1 hour' where quote_id=q2;
+ if exists(select 1 from purehome_private.preview_guest_offer(second_hash)) then raise exception 'Expired preview accepted'; end if;
  if purehome_private.accept_guest_offer(second_hash,1,20000,other_grant) then raise exception 'Expired offer accepted'; end if;
  if not purehome_private.issue_guest_offer(q2,1,20000,second_hash) then raise exception 'Reissue failed'; end if;
  if not purehome_private.accept_guest_offer(second_hash,1,20000,other_grant) then raise exception 'Second acceptance failed'; end if;
@@ -41,7 +45,8 @@ begin
  exception when others then
   if sqlerrm<>'Guest access unavailable' then raise; end if;
  end;
- if has_function_privilege('anon','purehome_private.accept_guest_offer(text,integer,bigint,text)','EXECUTE')
+ if has_function_privilege('anon','purehome_private.preview_guest_offer(text)','EXECUTE')
+    or has_function_privilege('anon','purehome_private.accept_guest_offer(text,integer,bigint,text)','EXECUTE')
     or has_function_privilege('authenticated','purehome_private.guest_payment_plan(text)','EXECUTE')
     or has_table_privilege('service_role','purehome_private.guest_quote_offers','SELECT') then
   raise exception 'Unsafe guest quote permissions';

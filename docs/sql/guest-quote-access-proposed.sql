@@ -87,3 +87,14 @@ grant execute on function purehome_private.issue_guest_offer(uuid,integer,bigint
 grant execute on function purehome_private.accept_guest_offer(text,integer,bigint,text) to service_role;
 grant execute on function purehome_private.guest_payment_plan(text) to service_role;
 grant execute on function purehome_private.reserve_guest_checkout(text,uuid,text,integer,text,bigint) to service_role;
+
+-- Viewing the offer does not consume its acceptance link.
+create or replace function purehome_private.preview_guest_offer(p_acceptance_hash text)
+returns table(revision integer,total_cents bigint)
+language sql security definer set search_path='' as $$
+ select g.revision,g.total_cents from purehome_private.guest_quote_offers g
+ where g.acceptance_hash=p_acceptance_hash and g.accepted_at is null
+ and g.expires_at>pg_catalog.clock_timestamp()
+$$;
+revoke all on function purehome_private.preview_guest_offer(text) from public,anon,authenticated;
+grant execute on function purehome_private.preview_guest_offer(text) to service_role;
