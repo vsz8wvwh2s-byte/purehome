@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>PureHome browser smoke fixture</title>
+<p id="result">WAITING</p><iframe id="screen" src="../prototype/guest-payment.html" title="Customer payment screen"></iframe>
+<script>
+const result=document.querySelector('#result'),frame=document.querySelector('#screen');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function waitFor(check,label){
+ for(let i=0;i<100;i++){if(check())return;await sleep(40);}
+ throw Error(label);
+}
+async function test(){
+ const doc=frame.contentDocument,byId=id=>doc.getElementById(id);
+ const visible=id=>byId(id)&&!byId(id).hidden&&!byId(id).disabled;
+ const click=async id=>{await waitFor(()=>visible(id),id+' unavailable');byId(id).click()};
+ const heading=async text=>waitFor(()=>byId('state')?.textContent===text,text+' missing');
+ await heading('Review your quote');
+ if(byId('total').textContent!=='$220.00'||byId('deposit').textContent!=='$66.00'||byId('balance').textContent!=='$154.00')throw Error('Wrong totals');
+ await click('accept');await heading('Deposit due');
+ await click('checkout');await click('simulate');await heading('Deposit paid');
+ await click('complete');await heading('Cleaning complete');
+ await click('request-balance');await heading('Final balance due');
+ await click('checkout');await click('simulate');await heading('Paid in full');
+ if(!byId('checkout').hidden||!byId('stripe-link').hidden)throw Error('Unexpected payment link');
+ result.textContent='PASS: guest payment browser workflow';
+}
+frame.addEventListener('load',()=>test().catch(e=>result.textContent='FAIL: '+e.message),{once:true});
+</script></html>

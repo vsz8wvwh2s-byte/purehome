@@ -16,3 +16,9 @@ Open http://localhost:8000/prototype/ in a browser. Use fictional customer detai
 This independent browser demo reuses existing validation, photo inspection, quote splitting and booking-readiness helpers. It is intentionally not a production route or a live payment integration. Nothing reaches the database, photo storage, email, or Stripe. The owner switch is not authentication. No persistent data is saved.
 
 The production launch still requires a securely deployed guest endpoint and anti-bot configuration, private server-side image storage, authenticated owner controls, secure customer quote acceptance and server-verified sandbox payments. Keep live payment and guest submission gates closed until those checks pass.
+
+## Guest quote and payment screen
+
+Open `http://localhost:8000/prototype/guest-payment.html` from the same local server for a separate offline demonstration. Review the fictional $220 quote, accept, open a simulated checkout, simulate payment, complete cleaning, request the balance, and simulate final payment. This screen exercises the actual staging HTTP request boundary with an in-memory transport; it **never navigates to Stripe** in demo mode. Refresh resets the fictional state. No real customer information is required.
+
+The same screen has a staging-only path (`?mode=staging#quote=<token>`) prepared for an isolated HTTPS host with the four same-origin endpoints. The token is immediately removed from the address bar and sent only in POST bodies. The access grant stays in memory, checkout opens in a separate tab, and customers refresh status in the original tab. Refreshing or closing the original tab loses the grant; secure grant recovery and full service-scope display must be completed before offering this to real customers. The screen is not included in the live deployment build.

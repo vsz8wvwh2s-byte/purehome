@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>PureHome • Your quote and payments</title>
+<link rel="stylesheet" href="./guest-payment.css">
+</head>
+<body>
+<main>
+<header><a class="brand" href="./">Pure<span>Home</span></a><span class="tag">Prototype</span></header>
+<h1>Your cleaning quote</h1>
+<p id="mode" class="notice">Loading the test payment experience…</p>
+<section id="details" aria-live="polite" hidden>
+<p class="eyebrow">Residential cleaning</p><h2 id="state">Your quote</h2>
+<div class="money"><div><span>Total quote</span><strong id="total">—</strong></div><div><span>30% deposit</span><strong id="deposit">—</strong></div><div><span>70% after cleaning</span><strong id="balance">—</strong></div></div>
+<p id="description"></p>
+<div class="actions"><button id="accept" hidden>Accept quote</button><button id="checkout" hidden>Open checkout</button><button id="refresh" class="secondary" hidden>Refresh payment status</button><a id="stripe-link" class="button" target="_blank" rel="noopener noreferrer" hidden>Continue to Stripe test checkout</a></div>
+</section>
+<p id="message" class="message" role="status" aria-live="polite"></p>
+<section id="demo-tools" hidden><p class="eyebrow">Test controls · not actual owner access</p><h2>Simulate the job</h2><p>These controls only change this sample booking. No card details or actual payments are used.</p>
+<div class="actions"><button id="simulate" hidden>Simulate successful payment</button><button id="complete" hidden>Simulate cleaning completed</button><button id="request-balance" hidden>Simulate requesting balance</button><button id="reset" class="secondary">Start demo again</button></div></section>
+<footer>PureHome · Standard &amp; Deep Cleaning · Residential only</footer>
+</main>
+<script type="module" src="./guest-payment-page.js"></script>
+</body></html>
