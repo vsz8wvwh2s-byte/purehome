@@ -47,12 +47,10 @@ jobs:
           set -euo pipefail
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/purehome-http.log 2>&1 &
           server=$!
-          profile=$(mktemp -d)
-          trap 'kill "$server" 2>/dev/null || true; rm -rf "$profile"' EXIT
+          trap 'kill "$server" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 20); do
             if curl --fail --silent http://127.0.0.1:8765/scripts/guest-payment-browser-smoke.html >/dev/null; then break; fi
             sleep 1
           done
-          google-chrome --headless --no-sandbox --disable-gpu --disable-background-networking --no-first-run --user-data-dir="$profile" --virtual-time-budget=30000 --dump-dom http://127.0.0.1:8765/scripts/guest-payment-browser-smoke.html >/tmp/purehome-browser.html
-          grep -F '<p id="result">PASS: guest payment browser workflow</p>' /tmp/purehome-browser.html
+          node scripts/verify-guest-payment-browser.mjs
       # No production credentials, deployments, or external payment calls.

@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><title>PureHome browser smoke fixture</title>
-<p id="result">WAITING</p><iframe id="screen" src="../prototype/guest-payment.html" title="Customer payment screen"></iframe>
+<p id="result">WAITING</p><iframe id="screen" title="Customer payment screen"></iframe>
 <script>
 const result=document.querySelector('#result'),frame=document.querySelector('#screen');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -23,4 +23,5 @@ async function test(){
  result.textContent='PASS: guest payment browser workflow';
 }
 frame.addEventListener('load',()=>test().catch(e=>result.textContent='FAIL: '+e.message),{once:true});
+frame.src='../prototype/guest-payment.html';
 </script></html>
