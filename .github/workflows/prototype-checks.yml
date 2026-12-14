@@ -53,4 +53,15 @@ jobs:
             sleep 1
           done
           node scripts/verify-guest-payment-browser.mjs
+      - name: Exercise self-contained offline prototype in Chrome
+        run: |
+          set -euo pipefail
+          npm run build:offline -- offline-prototype
+          node scripts/verify-guest-payment-browser.mjs offline-prototype
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PureHome-offline-prototype
+          path: offline-prototype/
+          if-no-files-found: error
+          retention-days: 30
       # No production credentials, deployments, or external payment calls.

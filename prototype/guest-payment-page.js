@@ -14,10 +14,10 @@ const stateLabels={
 };
 const rawFragment=location.hash;
 // Remove bearer fragments immediately; never send them in URLs or retain them.
-if(rawFragment)history.replaceState(null,'',location.pathname+location.search);
-const stageMode=new URLSearchParams(location.search).get('mode')==='staging';
+if(rawFragment)history.replaceState(null,'',location.href.split('#')[0]);
+const stageMode=!(typeof __PUREHOME_OFFLINE__!=='undefined'&&__PUREHOME_OFFLINE__)&&location.protocol!=='file:'&&new URLSearchParams(location.search).get('mode')==='staging';
 const demo=stageMode?null:makeGuestPaymentDemo();
-let client=guestPaymentClient({send:demo?demo.send:sameOriginGuestTransport()});
+let client=guestPaymentClient({send:stageMode?sameOriginGuestTransport():demo.send});
 let pending=false,opened=false,checkoutLink=null,ownerSummary=null;
 const buttons=['accept','checkout','refresh','simulate','complete','request-balance','reset','issue'];
 function render(){

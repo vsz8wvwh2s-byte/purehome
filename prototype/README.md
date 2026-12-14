@@ -24,3 +24,13 @@ Open `http://localhost:8000/prototype/guest-payment.html` from the same local se
 The same screen has a staging-only path (`?mode=staging#quote=<token>`) prepared for an isolated HTTPS host with the four same-origin endpoints. The token is immediately removed from the address bar and sent only in POST bodies. The access grant stays in memory, checkout opens in a separate tab, and customers refresh status in the original tab. Refreshing or closing the original tab loses the grant; secure grant recovery and full service-scope display must be completed before offering this to real customers. The screen is not included in the live deployment build.
 
 The guest payment screen now also has an offline owner dashboard with editable quote pricing before acceptance, current job status, recorded payments and outstanding balance. Revising the quote rotates the synthetic offer token. Customer and owner controls share the same fictional job and exercise the separate guest and owner request boundaries. The owner cannot manually mark payment as paid; the offline test fixture simulates the payment notification. Actual owner authorization is not configured on the prototype.
+
+## Downloadable offline demo
+
+From the repository root run `npm install` then `npm run build:offline -- offline-prototype`.
+Distribute only the three generated files in that folder, or ZIP them together.
+Extract the ZIP before opening `index.html`; the files work without a web server.
+Both HTML files embed their scripts and styles, block network connections through
+a content-security policy, and force fictional demo mode even if a staging query
+parameter is supplied. The two demonstrations use independent in-memory jobs.
+The regular development and production Vite build is unchanged.
