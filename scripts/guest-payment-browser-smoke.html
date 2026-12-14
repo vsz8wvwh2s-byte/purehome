@@ -15,11 +15,16 @@ async function test(){
  await heading('Review your quote');
  await waitFor(()=>visible('accept'),'Quote preview not ready');
  if(byId('total').textContent!=='$220.00'||byId('deposit').textContent!=='$66.00'||byId('balance').textContent!=='$154.00')throw Error('Wrong totals');
+ await waitFor(()=>visible('issue'),'Owner quote action not ready');
+ byId('owner-price').value='250';await click('issue');
+ await waitFor(()=>byId('total').textContent==='$250.00'&&visible('accept'),'Revised quote missing');
+ if(byId('deposit').textContent!=='$75.00'||byId('balance').textContent!=='$175.00')throw Error('Revised totals incorrect');
  await click('accept');await heading('Deposit due');
  await click('checkout');await click('simulate');await heading('Deposit paid');
  await click('complete');await heading('Cleaning complete');
  await click('request-balance');await heading('Final balance due');
  await click('checkout');await click('simulate');await heading('Paid in full');
+ await waitFor(()=>byId('owner-paid').textContent==='$250.00'&&byId('owner-outstanding').textContent==='$0.00','Owner paid totals missing');
  if(!byId('checkout').hidden||!byId('stripe-link').hidden)throw Error('Unexpected payment link');
  result.textContent='PASS: guest payment browser workflow';
 }

@@ -18,7 +18,9 @@
 <div class="actions"><button id="accept" hidden>Accept quote</button><button id="checkout" hidden>Open checkout</button><button id="refresh" class="secondary" hidden>Refresh payment status</button><a id="stripe-link" class="button" target="_blank" rel="noopener noreferrer" hidden>Continue to Stripe test checkout</a></div>
 </section>
 <p id="message" class="message" role="status" aria-live="polite"></p>
-<section id="demo-tools" hidden><p class="eyebrow">Test controls · not actual owner access</p><h2>Simulate the job</h2><p>These controls only change this sample booking. No card details or actual payments are used.</p>
+<section id="demo-tools" hidden><p class="eyebrow">Owner dashboard · offline test</p><h2>Manage this booking</h2><p>These controls only change this sample booking. No card details or actual payments are used.</p>
+<div class="money"><div><span>Job status</span><strong id="owner-state">—</strong></div><div><span>Payments recorded</span><strong id="owner-paid">—</strong></div><div><span>Balance outstanding</span><strong id="owner-outstanding">—</strong></div></div>
+<div id="owner-quote" hidden><label for="owner-price">Personalized quote ($)</label><input id="owner-price" type="number" min="3.34" max="100000" step="0.01" value="220"><button id="issue">Issue revised quote</button></div>
 <div class="actions"><button id="simulate" hidden>Simulate successful payment</button><button id="complete" hidden>Simulate cleaning completed</button><button id="request-balance" hidden>Simulate requesting balance</button><button id="reset" class="secondary">Start demo again</button></div></section>
 <footer>PureHome · Standard &amp; Deep Cleaning · Residential only</footer>
 </main>
